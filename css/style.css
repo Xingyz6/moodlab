@@ -40,6 +40,9 @@ html.dark{
 
 *{box-sizing:border-box}
 html,body{margin:0;overflow-x:hidden}
+/* overflow-x:hidden 会把 html/body 变成滚动容器，导致卡片的 .preview 粘不住；
+   clip 不清空滚动上下文，新版浏览器用 clip，旧版保持 hidden。 */
+@supports (overflow:clip){html,body{overflow-x:clip}}
 html{color-scheme:light}
 html.dark{color-scheme:dark}
 body{
@@ -648,6 +651,7 @@ html.dark .foot{color:#C9C3B6;opacity:1}
   .preview{
     order:-1;position:sticky;top:var(--header-h);z-index:30;margin:0;width:100%;
     padding:10px 8px 12px;
+    background-color:var(--bg);           /* 手机端钉住时下面内容会透上来，改成实底 */
     box-shadow:0 10px 18px -14px rgba(0,0,0,.35);
   }
   .preview .stage{max-height:28vh}

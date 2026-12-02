@@ -72,30 +72,12 @@ function shuffleAll(pool) {
 var PAGE_SIZE = 6;
 var radioItems = [], radioPage = 0;
 
-// 榜单地区 → 大区：只有跟歌曲大区一致时才显示出处，避免「日韩分区里出现中国台湾」这种错位
-var CHART_BLOCK = {
-  '中国大陆':'华语','中国台湾':'华语','中国香港':'华语','新加坡':'华语','马来西亚':'华语',
-  '日本':'日韩','韩国':'日韩',
-  '美国':'欧美','英国':'欧美','加拿大':'欧美','澳大利亚':'欧美','法国':'欧美','德国':'欧美',
-  '意大利':'欧美','西班牙':'欧美','荷兰':'欧美','瑞典':'欧美',
-  '巴西':'拉美','墨西哥':'拉美',
-  '泰国':'东南亚','印尼':'东南亚','菲律宾':'东南亚','印度':'其他'
-};
-function chartLine(s) {
-  var m = /(.+?) Apple Music 榜第 (\d+) 位/.exec(String(s.desc || '').replace(/^\d{4} 年/, ''));
-  if (!m) return null;
-  var blk = CHART_BLOCK[m[1]] || '其他';
-  if (s.region && blk !== s.region) return null;   // 跨区榜单一律不写
-  return m[1] + ' Apple Music 榜第 ' + m[2] + ' 位';
-}
-
 function songHtml(r, idx) {
   var s = r.song;
   // 出处不显示：只保留人工写的那句人话描述，自动导入的“榜第 N / 收录自 / 问卷推荐”一律不出现
   var isSource = /收录自|同学问卷|录音室专辑收录|来自问卷/.test(s.desc || ''); // 榜单位次保留，其余来源不写
-  var cl = chartLine(s);
-  var desc = cl || String(s.desc || '').replace(/^\d{4} 年/, '').replace(/。$/, '');
-  var line = (isSource || (!cl && /榜第/.test(desc))) ? '' : '<div class="d">' + desc + '</div>';
+  var desc = String(s.desc || '').replace(/^\d{4} 年/, '').replace(/。$/, '');
+  var line = isSource ? '' : '<div class="d">' + desc + '</div>';
   var tags = s.tags.split(',').slice(0, 5).map(function (t) {
     return '<span class="tag' + (r.matchedTags.indexOf(t) !== -1 ? ' hit' : '') + '">' + t + '</span>';
   }).join('');
